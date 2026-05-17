@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Infinity AI Vídeos | Plataforma Neural</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #05050b;
+      color: #f0f3ff;
+      overflow-x: hidden;
+    }
+
+    /* ========= ANIMATED BACKGROUND (NEURAL + PARTICLES) ========= */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      background: radial-gradient(circle at 20% 30%, #0a0a1a, #010105);
+    }
+
+    .bg-animation::before {
+      content: "";
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      top: -50%;
+      left: -50%;
+      background: radial-gradient(circle at 40% 50%, rgba(0, 247, 255, 0.08), rgba(139, 92, 246, 0.06), transparent 70%);
+      animation: rotateGradient 38s infinite linear;
+    }
+
+    .bg-animation::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(0, 247, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.1) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask: radial-gradient(circle at 80% 20%, black 35%, transparent 85%);
+      animation: driftGrid 24s infinite linear;
+    }
+
+    @keyframes rotateGradient {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes driftGrid {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(28px, 28px); }
+    }
+
+    .particles-field {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      background: radial-gradient(circle, #00f7ff, #8b5cf6);
+      border-radius: 50%;
+      opacity: 0.3;
+      filter: blur(3px);
+      animation: floatParticle 14s infinite ease-in-out;
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh) translateX(-10px) scale(0.4); opacity: 0; }
+      15% { opacity: 0.5; }
+      85% { opacity: 0.3; }
+      100% { transform: translateY(-15vh) translateX(30px) scale(1); opacity: 0; }
+    }
+
+    /* ========= HEADER GLASS ========= */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 18px 32px;
+      background: rgba(5, 5, 15, 0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0, 247, 255, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-area h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(125deg, #00f7ff, #c084fc, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .ai-badge {
+      background: rgba(139, 92, 246, 0.25);
+      padding: 5px 14px;
+      border-radius: 60px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border: 1px solid rgba(0,247,255,0.5);
+      backdrop-filter: blur(4px);
+    }
+
+    .btn-explore {
+      background: linear-gradient(95deg, #00c9ff, #8b5cf6);
+      border: none;
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      transition: 0.25s;
+      box-shadow: 0 4px 14px rgba(0,247,255,0.3);
+    }
+
+    .btn-explore:hover {
+      transform: scale(1.04);
+      box-shadow: 0 8px 24px #8b5cf6aa;
+    }
+
+    /* ========= FEED GRID (MODERN) ========= */
+    .feed {
+      margin-top: 110px;
+      padding: 20px 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 32px;
+      max-width: 1600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* cards premium */
+    .video-card {
+      background: rgba(20, 20, 32, 0.65);
+      backdrop-filter: blur(10px);
+      border-radius: 32px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 247, 255, 0.25);
+      transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      box-shadow: 0 20px 30px -12px black;
+    }
+
+    .video-card:hover {
+      transform: translateY(-8px);
+      border-color: #c084fc;
+      box-shadow: 0 28px 36px -14px rgba(139,92,246,0.5);
+    }
+
+    .video-preview {
+      width: 100%;
+      height: 270px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.4s;
+    }
+
+    .video-card:hover .video-preview {
+      transform: scale(1.02);
+    }
+
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      transition: 0.2s;
+      border: 1px solid white;
+    }
+
+    .video-preview:hover .play-icon {
+      background: #8b5cf6cc;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .content-card {
+      padding: 22px 20px 24px;
+    }
+
+    .video-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(120deg, #fff, #cbd5ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .video-description {
+      color: #b7c3e6;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .action-bar {
+      margin-top: 20px;
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      background: rgba(35, 35, 55, 0.7);
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      backdrop-filter: blur(4px);
+    }
+
+    .action-btn:hover {
+      background: #2e2e4a;
+      color: #00f7ff;
+      transform: scale(0.96);
+    }
+
+    /* floating generator */
+    .float-generator {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: linear-gradient(125deg, #00f7ff, #a855f7);
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(139,92,246,0.7);
+      transition: 0.25s;
+      z-index: 1000;
+      border: 2px solid rgba(255,255,255,0.4);
+    }
+
+    .float-generator:hover {
+      transform: scale(1.07) rotate(4deg);
+      background: linear-gradient(125deg, #5efff0, #d28cff);
+    }
+
+    /* modal glass */
+    .modal-ai {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(12px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    .modal-card {
+      background: rgba(20, 20, 38, 0.96);
+      backdrop-filter: blur(20px);
+      padding: 32px;
+      border-radius: 48px;
+      width: 90%;
+      max-width: 500px;
+      border: 1px solid #00f7ff66;
+      box-shadow: 0 30px 50px black;
+    }
+
+    .modal-card h2 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #b3f0ff, #c792ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .modal-card input, .modal-card textarea {
+      width: 100%;
+      margin: 12px 0 18px;
+      padding: 14px 20px;
+      border-radius: 48px;
+      background: #0e0e1c;
+      border: 1px solid #3a3a6a;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .modal-card input:focus, .modal-card textarea:focus {
+      border-color: #00f7ff;
+    }
+
+    .loading-msg {
+      display: none;
+      text-align: center;
+      margin-top: 16px;
+      color: #0ff;
+      font-weight: 600;
+    }
+
+    .tools-section {
+      margin: 30px 32px 20px;
+      background: rgba(10,10,25,0.5);
+      border-radius: 48px;
+      padding: 28px 24px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .tool-card {
+      background: rgba(30,30,50,0.7);
+      padding: 20px 12px;
+      border-radius: 28px;
+      text-align: center;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      backdrop-filter: blur(4px);
+      border: 1px solid transparent;
+    }
+
+    .tool-card:hover {
+      background: #2a2a48;
+      border-color: #8b5cf6;
+      transform: translateY(-4px);
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 0.75rem;
+      color: #6880aa;
+    }
+
+    @media (max-width: 700px) {
+      .feed { padding: 16px; gap: 20px; }
+      header { padding: 12px 20px; }
+      .logo-area h1 { font-size: 1.3rem; }
+      .float-generator { width: 64px; height: 64px; font-size: 32px; bottom: 20px; right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-animation"></div>
+<div class="particles-field" id="particles"></div>
+
+<header>
+  <div class="logo-area">
+    <h1>♾️ INFINITY AI</h1>
+    <span class="ai-badge">NEURAL STUDIO</span>
+  </div>
+  <button class="btn-explore" id="exploreTrendBtn">Explorar Tendências</button>
+</header>
+
+<div class="feed" id="feedContainer"></div>
+
+<div class="float-generator" onclick="openCreationModal()">✦+</div>
+
+<div class="modal-ai" id="aiModal">
+  <div class="modal-card">
+    <h2>✨ Gerar Vídeo com IA ✨</h2>
+    <input type="text" id="videoTitleInput" placeholder="Título do vídeo (ex: 'Aurora Sintética')" autocomplete="off">
+    <textarea id="videoPromptInput" rows="3" placeholder="Descreva o vídeo criado por IA... quanto mais detalhes, mais realista."></textarea>
+    <button class="btn-explore" id="confirmGenBtn" style="width:100%;">🎬 Geragir Agora</button>
+    <div class="loading-msg" id="genLoading">🌀 Rede neural criando seu vídeo... (simulação criativa)</div>
+  </div>
+</div>
+
+<section class="tools-section">
+  <h3 style="font-size: 1.7rem; margin-bottom: 6px;">🧠 Ferramentas Infinitas</h3>
+  <p style="opacity:0.7; margin-bottom: 14px;">Clique e ative recursos de IA instantânea</p>
+  <div class="tools-grid" id="toolsGridInject"></div>
+</section>
+
+<footer>
+  Infinity AI Vídeos © 2025 — Geração por difusão latente | Feed dinâmico com simulação neural
+</footer>
+
+<script>
+  // ========== DATA & HELPERS ==========
+  const feed = document.getElementById('feedContainer');
+
+  const initialVideos = [
+    { title: '🌃 Cyberpunk 2157', desc: 'Metrópole neon gerada por IA com tráfego voador e chuva sintética.', image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?q=80&w=1200&auto=format' },
+    { title: '🦁 Leão Étereo', desc: 'Leão místico de energia cósmica, renderizado por modelo generativo avançado.', image: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?q=80&w=1200&auto=format' },
+    { title: '🏝️ Sonho Tropical', desc: 'Cenário paradisíaco com animação neural em tempo real.', image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&auto=format' }
+  ];
+
+  function escapeHtml(str) {
+    if(!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if(m === '&') return '&amp;';
+      if(m === '<') return '&lt;';
+      if(m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  function createVideoCard(video) {
+    const card = document.createElement('div');
+    card.className = 'video-card';
+    card.innerHTML = `
+      <div class="video-preview" style="background-image:url('${video.image}')">
+        <div class="play-icon">▶</div>
+      </div>
+      <div class="content-card">
+        <div class="video-title">${escapeHtml(video.title)}</div>
+        <div class="video-description">${escapeHtml(video.desc)}</div>
+        <div class="action-bar">
+          <div class="action-btn like-btn">❤️ Curtir (${Math.floor(Math.random() * 450 + 80)})</div>
+          <div class="action-btn share-btn">📤 Compartilhar</div>
+          <div class="action-btn save-btn">💾 + Guardar</div>
+        </div>
+      </div>
+    `;
+
+    // interações simples
+    const likeBtn = card.querySelector('.like-btn');
+    likeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      let text = likeBtn.innerText;
+      let match = text.match(/\d+/);
+      let current = match ? parseInt(match[0]) : 0;
+      let newCount = current + 1;
+      likeBtn.innerText = `❤️ Curtir (${newCount})`;
+    });
+
+    const shareBtn = card.querySelector('.share-btn');
+    shareBtn.addEventListener('click', () => alert(`📢 Compartilhar "${video.title}" nas redes sociais (simulação)`));
+    
+    const saveBtn = card.querySelector('.save-btn');
+    saveBtn.addEventListener('click', () => alert(`💾 "${video.title}" salvo na sua biblioteca IA`));
+
+    const previewDiv = card.querySelector('.video-preview');
+    previewDiv.addEventListener('click', () => alert(`🎥 Assistindo prévia: ${video.title}\nEste é um conteúdo gerado por redes neurais.`));
+    
+    feed.appendChild(card);
+  }
+
+  initialVideos.forEach(v => createVideoCard(v));
+
+  // ========== MODAL + GERAÇÃO SIMULADA ==========
+  const modal = document.getElementById('aiModal');
+  const confirmBtn = document.getElementById('confirmGenBtn');
+  const loadingSpan = document.getElementById('genLoading');
+  const titleInput = document.getElementById('videoTitleInput');
+  const promptInput = document.getElementById('videoPromptInput');
+
+  function openCreationModal() {
+    modal.style.display = 'flex';
+  }
+
+  window.onclick = function(e) {
+    if (e.target === modal) modal.style.display = 'none';
+  }
+
+  function generateVideoSimulation() {
+    const title = titleInput.value.trim();
+    const prompt = promptInput.value.trim();
+    if (!title || !prompt) {
+      alert('❌ Preencha Título e Descrição criativa para gerar o vídeo IA.');
+      return;
+    }
+
+    loadingSpan.style.display = 'block';
+    confirmBtn.disabled = true;
+    confirmBtn.style.opacity = '0.6';
+
+    setTimeout(() => {
+      loadingSpan.style.display = 'none';
+      confirmBtn.disabled = false;
+      confirmBtn.style.opacity = '1';
+      modal.style.display = 'none';
+
+      const premiumImages = [
+        'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?q=80&w=1200&auto=format',
+        'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format',
+        'https://images.unsplash.com/photo-1520034475321-cbe63696469a?q=80&w=1200&auto=format',
+        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200&auto=format',
+        'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=1200&auto=format'
+      ];
+      const randomCover = premiumImages[Math.floor(Math.random() * premiumImages.length)];
+      
+      const newAiVideo = {
+        title: `✨ ${title.slice(0, 45)} ✨`,
+        desc: prompt.length > 110 ? prompt.slice(0, 107) + '...' : prompt,
+        image: randomCover
+      };
+      
+      createVideoCard(newAiVideo);
+      titleInput.value = '';
+      promptInput.value = '';
+      
+      setTimeout(() => {
+        feed.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }, 2100);
+  }
+
+  confirmBtn.addEventListener('click', generateVideoSimulation);
+
+  // ========== INFINITE SCROLL (geração dinâmica profissional) ==========
+  let isLoadingExtra = false;
+  window.addEventListener('scroll', () => {
+    const scrollPos = window.scrollY + window.innerHeight;
+    const docHeight = document.documentElement.scrollHeight;
+    if (scrollPos >= docHeight - 280 && !isLoadingExtra) {
+      isLoadingExtra = true;
+      const extraLibrary = [
+        { title: '🌀 Dimensão Paralela', desc: 'Viagem através de fractais gerados por difusão estável.', img: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format' },
+        { title: '🤖 Revolução Silício', desc: 'Androides e cidades inteligentes, visão neural.', img: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=1200&auto=format' },
+        { title: '🌸 Cerejeira Sintética', desc: 'Animação impressionista com IA.', img: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1200&auto=format' },
+        { title: '🌌 Nebulosa Infinita', desc: 'Espaço profundo renderizado em tempo real.', img: 'https://images.unsplash.com/photo-1506703719100-f0b3c4c7c5a4?q=80&w=1200&auto=format' }
+      ];
+      setTimeout(() => {
+        const rand = extraLibrary[Math.floor(Math.random() * extraLibrary.length)];
+        createVideoCard({ title: rand.title, desc: rand.desc, image: rand.img });
+        isLoadingExtra = false;
+      }, 700);
+    }
+  });
+
+  // ========== FERRAMENTAS IA (cards interativos) ==========
+  const toolsList = [
+    "Gerador de Imagem IA", "Vídeo Automático", "Avatar Inteligente", "Transformar Foto em Anime",
+    "Criador de Shorts", "Gerador de Voz IA", "Editor Mágico", "Criador de Story", "Code Helper AI", "Criador de Thumbnails"
+  ];
+  const toolsGrid = document.getElementById('toolsGridInject');
+  toolsList.forEach(tool => {
+    const toolDiv = document.createElement('div');
+    toolDiv.className = 'tool-card';
+    toolDiv.innerHTML = `✨<br><strong>${tool}</strong>`;
+    toolDiv.onclick = () => alert(`⚡ Ferramenta "${tool}" ativada!\n(integração com backend futura)`);
+    toolsGrid.appendChild(toolDiv);
+  });
+
+  // ========== BOTÃO EXPLORAR ==========
+  document.getElementById('exploreTrendBtn').addEventListener('click', () => {
+    const notif = document.createElement('div');
+    notif.innerText = '🚀 Carregando tendências de IA... novos vídeos surgindo';
+    notif.style.position = 'fixed';
+    notif.style.bottom = '100px';
+    notif.style.right = '20px';
+    notif.style.background = '#1e1a3aee';
+    notif.style.backdropFilter = 'blur(20px)';
+    notif.style.padding = '12px 24px';
+    notif.style.borderRadius = '60px';
+    notif.style.fontSize = '14px';
+    notif.style.zIndex = '1300';
+    notif.style.borderLeft = '3px solid #00f7ff';
+    document.body.appendChild(notif);
+    setTimeout(() => notif.remove(), 2500);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => {
+      const trendingVideo = {
+        title: '🔥 Viral IA - Infinito Neural',
+        desc: 'Tendência absoluta gerada por modelo multimodal.',
+        image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format'
+      };
+      createVideoCard(trendingVideo);
+    }, 400);
+  });
+
+  // ========== CRIAR PARTÍCULAS DE FUNDO ==========
+  function spawnParticles() {
+    const container = document.getElementById('particles');
+    for(let i = 0; i < 65; i++) {
+      const p = document.createElement('div');
+      p.classList.add('particle');
+      const size = Math.random() * 7 + 2;
+      p.style.width = `${size}px`;
+      p.style.height = `${size}px`;
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.animationDuration = `${Math.random() * 18 + 9}s`;
+      p.style.animationDelay = `${Math.random() * 20}s`;
+      container.appendChild(p);
+    }
+  }
+  spawnParticles();
+
+  // Mensagem console profissional
+  console.log('Infinity AI Vídeos | plataforma neural ativa com fundo animado, feed dinâmico e simulação criativa');
+</script>
+</body>
+</html>
